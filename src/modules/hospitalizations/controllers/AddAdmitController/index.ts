@@ -1,0 +1,1 @@
+export { AddAdmitController } from './AddAdmitController';

@@ -1,0 +1,1 @@
+export { ListAppointmentController } from './ListAppointmentController';

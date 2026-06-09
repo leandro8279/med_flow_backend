@@ -1,0 +1,1 @@
+export { AddMedicalEntryController } from './AddMedicalEntryController';

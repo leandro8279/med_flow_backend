@@ -1,0 +1,1 @@
+export { AnonymizePatientController } from './AnonymizePatientController';

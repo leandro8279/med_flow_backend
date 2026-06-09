@@ -1,0 +1,1 @@
+export { ListPatientController } from "./ListPatientController";

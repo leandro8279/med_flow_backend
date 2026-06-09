@@ -1,0 +1,1 @@
+export { DeleteUserController } from "./DeleteUserController";

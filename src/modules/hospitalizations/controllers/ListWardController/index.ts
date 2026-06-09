@@ -1,0 +1,1 @@
+export { ListWardController } from './ListWardController';

@@ -1,0 +1,1934 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Med-Flow — Hospital Management API
+meta:
+  id: wrk_medflow001
+  created: 1780358400000
+  modified: 1780358400000
+  description: Coleção completa de rotas da API de gerenciamento hospitalar Med-Flow.
+collection:
+  - name: ❤️ Health Check
+    meta:
+      id: fld_health001
+      created: 1780358400001
+      modified: 1780358400001
+      sortKey: -1780358400001
+      description: Verificação de saúde da API e conectividade com o banco de dados.
+    children:
+      - url: "{{ _.BASE_URL }}/health"
+        name: Health Check
+        meta:
+          id: req_health001
+          created: 1780358400002
+          modified: 1780358400002
+          isPrivate: false
+          description: >-
+            Verifica o status da API e da conexão com o banco de dados. Retorna
+            200 quando tudo está saudável, ou 503 quando o banco está desconectado.
+          sortKey: -1780358400002
+        method: GET
+        headers: []
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 🔐 Autenticação
+    meta:
+      id: fld_auth001
+      created: 1780358400010
+      modified: 1780358400010
+      sortKey: -1780358400010
+      description: Rotas de login, registro, renovação de token e logout.
+    children:
+      - url: "{{ _.BASE_URL }}/auth/login"
+        name: Login
+        meta:
+          id: req_auth_login001
+          created: 1780358400011
+          modified: 1780358400011
+          isPrivate: false
+          description: Autentica o usuário com CPF e senha. Retorna access_token e refresh_token.
+          sortKey: -1780358400011
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "cpf": "461.404.200-75",
+                "password": "Admin@123456"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/auth/register"
+        name: Registrar Usuário
+        meta:
+          id: req_auth_register001
+          created: 1780358400012
+          modified: 1780358400012
+          isPrivate: false
+          description: >-
+            Cria um novo usuário no sistema. Apenas administradores podem registrar
+            novos usuários. Roles: ADMIN, DOCTOR, NURSE, RECEPTIONIST, PATIENT.
+          sortKey: -1780358400012
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Dr. João Silva",
+                "cpf": "111.444.777-35",
+                "email": "joao.silva@hospital.local",
+                "password": "Senha@123456",
+                "role": "DOCTOR",
+                "crm": "123456",
+                "crmState": "SP"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/auth/refresh"
+        name: Renovar Token
+        meta:
+          id: req_auth_refresh001
+          created: 1780358400013
+          modified: 1780358400013
+          isPrivate: false
+          description: >-
+            Troca um refresh_token válido por um novo par de access_token e
+            refresh_token. Use quando o access_token expirar (15 minutos).
+          sortKey: -1780358400013
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "refreshToken": "{{ _.REFRESH_TOKEN }}"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/auth/logout"
+        name: Logout
+        meta:
+          id: req_auth_logout001
+          created: 1780358400014
+          modified: 1780358400014
+          isPrivate: false
+          description: Invalida o refresh_token atual, encerrando a sessão do usuário.
+          sortKey: -1780358400014
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "refreshToken": "{{ _.REFRESH_TOKEN }}"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/auth/me"
+        name: Meu Perfil
+        meta:
+          id: req_auth_me001
+          created: 1780358400015
+          modified: 1780358400015
+          isPrivate: false
+          description: Retorna os dados do usuário autenticado com base no access_token.
+          sortKey: -1780358400015
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 👥 Usuários
+    meta:
+      id: fld_users001
+      created: 1780358400020
+      modified: 1780358400020
+      sortKey: -1780358400020
+      description: Gerenciamento de usuários do sistema. Acesso restrito a administradores.
+    children:
+      - url: "{{ _.BASE_URL }}/users"
+        name: Listar Usuários
+        meta:
+          id: req_users_list001
+          created: 1780358400021
+          modified: 1780358400021
+          isPrivate: false
+          description: >-
+            Retorna a lista paginada de usuários ativos. Parâmetros opcionais:
+            page, limit, role (ADMIN, DOCTOR, NURSE, RECEPTIONIST, PATIENT).
+          sortKey: -1780358400021
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/users/{{ _.USER_ID }}"
+        name: Buscar Usuário por ID
+        meta:
+          id: req_users_get001
+          created: 1780358400022
+          modified: 1780358400022
+          isPrivate: false
+          description: Retorna os detalhes de um usuário específico.
+          sortKey: -1780358400022
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/users/{{ _.USER_ID }}"
+        name: Atualizar Usuário
+        meta:
+          id: req_users_update001
+          created: 1780358400023
+          modified: 1780358400023
+          isPrivate: false
+          description: Atualiza os dados de um usuário. Todos os campos são opcionais.
+          sortKey: -1780358400023
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Dr. João Silva Atualizado",
+                "email": "joao.novo@hospital.local",
+                "isActive": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/users/{{ _.USER_ID }}"
+        name: Deletar Usuário
+        meta:
+          id: req_users_delete001
+          created: 1780358400024
+          modified: 1780358400024
+          isPrivate: false
+          description: Remove permanentemente o registro de um usuário do sistema. ⚠️ Ação irreversível.
+          sortKey: -1780358400024
+        method: DELETE
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 🏥 Pacientes
+    meta:
+      id: fld_patients001
+      created: 1780358400030
+      modified: 1780358400030
+      sortKey: -1780358400030
+      description: >-
+        Gerenciamento completo de prontuários de pacientes, incluindo alergias,
+        condições crônicas e conformidade com a LGPD.
+    children:
+      - url: "{{ _.BASE_URL }}/patients"
+        name: Listar Pacientes
+        meta:
+          id: req_patients_list001
+          created: 1780358400031
+          modified: 1780358400031
+          isPrivate: false
+          description: >-
+            Retorna lista paginada de pacientes ativos. Parâmetros opcionais:
+            page, limit, search, isActive, sort.
+          sortKey: -1780358400031
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients"
+        name: Criar Paciente
+        meta:
+          id: req_patients_create001
+          created: 1780358400032
+          modified: 1780358400032
+          isPrivate: false
+          description: >-
+            Cadastra um novo paciente no sistema. Gera automaticamente o número
+            de prontuário no formato HOSP-ANO-SEQ.
+          sortKey: -1780358400032
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Maria da Silva",
+                "cpf": "987.654.321-00",
+                "email": "maria.silva@email.com",
+                "phone": "11999998888",
+                "birthDate": "1990-05-15",
+                "gender": "FEMALE",
+                "bloodType": "O+",
+                "address": {
+                        "street": "Rua das Flores",
+                        "number": "123",
+                        "neighborhood": "Centro",
+                        "city": "São Paulo",
+                        "state": "SP",
+                        "zipCode": "01001000"
+                }
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}"
+        name: Buscar Paciente por ID
+        meta:
+          id: req_patients_get001
+          created: 1780358400033
+          modified: 1780358400033
+          isPrivate: false
+          description: >-
+            Retorna o prontuário completo de um paciente. Pacientes com role
+            PATIENT só podem visualizar o próprio perfil.
+          sortKey: -1780358400033
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}"
+        name: Atualizar Paciente
+        meta:
+          id: req_patients_update001
+          created: 1780358400034
+          modified: 1780358400034
+          isPrivate: false
+          description: >-
+            Atualiza os dados do prontuário de um paciente. Todas as alterações
+            são registradas no histórico de auditoria.
+          sortKey: -1780358400034
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "phone": "11888887777",
+                "email": "maria.novo@email.com"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}"
+        name: Deletar Paciente
+        meta:
+          id: req_patients_delete001
+          created: 1780358400035
+          modified: 1780358400035
+          isPrivate: false
+          description: >-
+            Realiza a exclusão lógica (soft delete) do registro de um paciente.
+            Acesso restrito a ADMIN.
+          sortKey: -1780358400035
+        method: DELETE
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/reactivate"
+        name: Reativar Paciente
+        meta:
+          id: req_patients_reactivate001
+          created: 1780358400036
+          modified: 1780358400036
+          isPrivate: false
+          description: >-
+            Reativa um paciente que foi previamente excluído via soft delete.
+            Acesso restrito a ADMIN.
+          sortKey: -1780358400036
+        method: POST
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/history"
+        name: Histórico de Alterações
+        meta:
+          id: req_patients_history001
+          created: 1780358400037
+          modified: 1780358400037
+          isPrivate: false
+          description: >-
+            Retorna o histórico completo de alterações feitas no prontuário do
+            paciente. Acesso restrito a ADMIN, DOCTOR e NURSE.
+          sortKey: -1780358400037
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/timeline"
+        name: Linha do Tempo Clínica
+        meta:
+          id: req_patients_timeline001
+          created: 1780358400037
+          modified: 1780358400037
+          isPrivate: false
+          description: >-
+            Retorna a linha do tempo clínica consolidada do paciente, com
+            eventos de múltiplos módulos (consultas, internações, registros
+            clínicos, prescrições, pedidos de exame e dispensações) ordenados
+            do mais recente para o mais antigo. Suporta filtro por tipo via
+            query param `types` (valores separados por vírgula:
+            APPOINTMENT, HOSPITALIZATION, MEDICAL_ENTRY, PRESCRIPTION,
+            EXAM_ORDER, DISPENSATION) e paginação. Acesso restrito a ADMIN,
+            DOCTOR, NURSE e PATIENT (somente o próprio registro).
+          sortKey: -1780358400037
+        method: GET
+        parameters:
+          - name: types
+            value: ""
+            disabled: true
+          - name: page
+            value: "1"
+            disabled: true
+          - name: limit
+            value: "20"
+            disabled: true
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/allergies"
+        name: Adicionar Alergia
+        meta:
+          id: req_patients_allergy_add001
+          created: 1780358400038
+          modified: 1780358400038
+          isPrivate: false
+          description: >-
+            Registra uma nova alergia no prontuário do paciente. Severidade:
+            MILD, MODERATE, SEVERE, LIFE_THREATENING.
+          sortKey: -1780358400038
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "substance": "Penicilina",
+                "reaction": "Urticária e dificuldade respiratória",
+                "severity": "SEVERE"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/allergies/{{ _.ALLERGY_ID }}"
+        name: Remover Alergia
+        meta:
+          id: req_patients_allergy_remove001
+          created: 1780358400039
+          modified: 1780358400039
+          isPrivate: false
+          description: >-
+            Remove um registro de alergia do prontuário do paciente. Acesso
+            restrito a ADMIN e DOCTOR.
+          sortKey: -1780358400039
+        method: DELETE
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/chronic-conditions"
+        name: Adicionar Condição Crônica
+        meta:
+          id: req_patients_chronic001
+          created: 1780358400040
+          modified: 1780358400040
+          isPrivate: false
+          description: >-
+            Registra uma condição crônica no prontuário do paciente. Acesso
+            restrito a ADMIN e DOCTOR.
+          sortKey: -1780358400040
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "condition": "Diabetes Mellitus Tipo 2",
+                "diagnosedAt": "2020-03-10",
+                "notes": "Em controle com metformina 850mg"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/export"
+        name: Exportar Dados do Paciente (LGPD)
+        meta:
+          id: req_patients_export001
+          created: 1780358400041
+          modified: 1780358400041
+          isPrivate: false
+          description: >-
+            Exporta todos os dados pessoais do paciente em conformidade com a
+            LGPD. Acesso restrito a ADMIN e o próprio PATIENT.
+          sortKey: -1780358400041
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/patients/{{ _.PATIENT_ID }}/anonymize"
+        name: Anonimizar Dados do Paciente (LGPD)
+        meta:
+          id: req_patients_anonymize001
+          created: 1780358400042
+          modified: 1780358400042
+          isPrivate: false
+          description: >-
+            Anonimiza irreversivelmente todos os dados pessoais do paciente.
+            ⚠️ Ação irreversível conforme a LGPD. Acesso restrito a ADMIN.
+          sortKey: -1780358400042
+        method: POST
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 📅 Agendamentos
+    meta:
+      id: fld_appointments001
+      created: 1780358400050
+      modified: 1780358400050
+      sortKey: -1780358400050
+      description: Gerenciamento de consultas e agendamentos médicos.
+    children:
+      - url: "{{ _.BASE_URL }}/appointments"
+        name: Listar Agendamentos
+        meta:
+          id: req_appointments_list001
+          created: 1780358400051
+          modified: 1780358400051
+          isPrivate: false
+          description: >-
+            Retorna lista paginada de agendamentos. Parâmetros opcionais: page,
+            limit, status (SCHEDULED, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW),
+            doctorId, patientId, from, to, sort.
+          sortKey: -1780358400051
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+          - name: sort
+            value: scheduledAt:asc
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments"
+        name: Criar Agendamento
+        meta:
+          id: req_appointments_create001
+          created: 1780358400052
+          modified: 1780358400052
+          isPrivate: false
+          description: >-
+            Agenda uma nova consulta médica para um paciente. Acesso restrito a
+            ADMIN, DOCTOR e RECEPTIONIST.
+          sortKey: -1780358400052
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "patientId": "{{ _.PATIENT_ID }}",
+                "doctorId": "{{ _.USER_ID }}",
+                "scheduledAt": "2026-06-15T10:00:00.000Z",
+                "durationMinutes": 30,
+                "notes": "Consulta de rotina"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments/{{ _.APPOINTMENT_ID }}"
+        name: Buscar Agendamento por ID
+        meta:
+          id: req_appointments_get001
+          created: 1780358400053
+          modified: 1780358400053
+          isPrivate: false
+          description: Retorna os detalhes de um agendamento específico.
+          sortKey: -1780358400053
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments/{{ _.APPOINTMENT_ID }}/confirm"
+        name: Confirmar Agendamento
+        meta:
+          id: req_appointments_confirm001
+          created: 1780358400054
+          modified: 1780358400054
+          isPrivate: false
+          description: Confirma um agendamento. Acesso restrito a ADMIN, RECEPTIONIST e PATIENT.
+          sortKey: -1780358400054
+        method: POST
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments/{{ _.APPOINTMENT_ID }}/cancel"
+        name: Cancelar Agendamento
+        meta:
+          id: req_appointments_cancel001
+          created: 1780358400055
+          modified: 1780358400055
+          isPrivate: false
+          description: >-
+            Cancela um agendamento. Acesso restrito a ADMIN, DOCTOR e
+            RECEPTIONIST. Quando addToWaitList é true, o paciente é adicionado
+            à lista de espera automaticamente.
+          sortKey: -1780358400055
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "reason": "Paciente não compareceu",
+                "addToWaitList": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments/{{ _.APPOINTMENT_ID }}/reschedule"
+        name: Reagendar Agendamento
+        meta:
+          id: req_appointments_reschedule001
+          created: 1780358400056
+          modified: 1780358400056
+          isPrivate: false
+          description: >-
+            Reagenda uma consulta para uma nova data. Acesso restrito a ADMIN,
+            DOCTOR, RECEPTIONIST e PATIENT.
+          sortKey: -1780358400056
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "scheduledAt": "2026-06-20T14:00:00.000Z",
+                "durationMinutes": 45,
+                "reason": "Conflito de agenda"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/appointments/doctor/{{ _.USER_ID }}/waitlist"
+        name: Lista de Espera do Médico
+        meta:
+          id: req_appointments_waitlist001
+          created: 1780358400057
+          modified: 1780358400057
+          isPrivate: false
+          description: >-
+            Retorna a lista de espera de um médico. Acesso restrito a ADMIN,
+            DOCTOR e RECEPTIONIST.
+          sortKey: -1780358400057
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 🏨 Internações
+    meta:
+      id: fld_hospitalizations001
+      created: 1780358400060
+      modified: 1780358400060
+      sortKey: -1780358400060
+      description: Gerenciamento de internações, leitos, alas e transferências.
+    children:
+      - url: "{{ _.BASE_URL }}/hospitalizations"
+        name: Listar Internações
+        meta:
+          id: req_hospitalizations_list001
+          created: 1780358400061
+          modified: 1780358400061
+          isPrivate: false
+          description: Retorna lista paginada de internações.
+          sortKey: -1780358400061
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/hospitalizations/admit"
+        name: Admitir Paciente
+        meta:
+          id: req_hospitalizations_admit001
+          created: 1780358400062
+          modified: 1780358400062
+          isPrivate: false
+          description: >-
+            Registra a admissão de um paciente em um leito. Acesso restrito a
+            ADMIN e DOCTOR.
+          sortKey: -1780358400062
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "patientId": "{{ _.PATIENT_ID }}",
+                "bedId": "uuid-do-leito",
+                "admittingDoctorId": "{{ _.USER_ID }}",
+                "diagnosisAtAdmission": "Pneumonia bacteriana",
+                "admittedAt": "2026-06-02T08:00:00.000Z",
+                "authorizedDays": 7,
+                "dailyRate": 850.00
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/hospitalizations/{{ _.HOSPITALIZATION_ID }}/discharge"
+        name: Alta do Paciente
+        meta:
+          id: req_hospitalizations_discharge001
+          created: 1780358400063
+          modified: 1780358400063
+          isPrivate: false
+          description: >-
+            Registra a alta do paciente e libera o leito. Acesso restrito a
+            ADMIN e DOCTOR.
+          sortKey: -1780358400063
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "dischargeReason": "Recuperação completa",
+                "dischargeCondition": "Estável",
+                "notes": "Acompanhamento ambulatorial em 15 dias"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/hospitalizations/{{ _.HOSPITALIZATION_ID }}/transfer"
+        name: Transferir Paciente
+        meta:
+          id: req_hospitalizations_transfer001
+          created: 1780358400064
+          modified: 1780358400064
+          isPrivate: false
+          description: >-
+            Transfere o paciente para outro leito. Acesso restrito a ADMIN,
+            DOCTOR e NURSE.
+          sortKey: -1780358400064
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "toBedId": "uuid-do-novo-leito",
+                "reason": "Necessidade de leito de UTI"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/hospitalizations/AverstayHospitalization"
+        name: Média de Permanência
+        meta:
+          id: req_hospitalizations_averstay001
+          created: 1780358400065
+          modified: 1780358400065
+          isPrivate: false
+          description: >-
+            Retorna o relatório de média de permanência dos pacientes internados.
+            Acesso restrito a ADMIN, DOCTOR e NURSE.
+          sortKey: -1780358400065
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/hospitalizations/beds"
+        name: Listar Leitos (Internações)
+        meta:
+          id: req_hospitalizations_beds001
+          created: 1780358400066
+          modified: 1780358400066
+          isPrivate: false
+          description: >-
+            Lista todos os leitos com seus status e ocupação atual. Acesso
+            restrito a ADMIN, DOCTOR, NURSE e RECEPTIONIST.
+          sortKey: -1780358400066
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 🏗️ Alas e Leitos
+    meta:
+      id: fld_wards001
+      created: 1780358400070
+      modified: 1780358400070
+      sortKey: -1780358400070
+      description: Gerenciamento de alas hospitalares e leitos.
+    children:
+      - url: "{{ _.BASE_URL }}/wards/wards"
+        name: Listar Alas
+        meta:
+          id: req_wards_list001
+          created: 1780358400071
+          modified: 1780358400071
+          isPrivate: false
+          description: >-
+            Lista todas as alas hospitalares cadastradas. Acesso restrito a
+            ADMIN, DOCTOR, NURSE e RECEPTIONIST.
+          sortKey: -1780358400071
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/wards/wards"
+        name: Criar Ala
+        meta:
+          id: req_wards_create001
+          created: 1780358400072
+          modified: 1780358400072
+          isPrivate: false
+          description: >-
+            Cria uma nova ala hospitalar. Acesso restrito a ADMIN. Tipos
+            disponíveis: GENERAL, ICU, PEDIATRIC, MATERNITY, SURGICAL,
+            EMERGENCY, PSYCHIATRIC.
+          sortKey: -1780358400072
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "UTI Adulto",
+                "type": "ICU",
+                "floor": 3,
+                "building": "Bloco A"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/wards/wards/{{ _.WARD_ID }}/beds"
+        name: Criar Leito na Ala
+        meta:
+          id: req_wards_create_bed001
+          created: 1780358400073
+          modified: 1780358400073
+          isPrivate: false
+          description: >-
+            Adiciona um leito a uma ala existente. Acesso restrito a ADMIN.
+            Tipos: STANDARD, ICU, ISOLATION, PEDIATRIC, MATERNITY.
+          sortKey: -1780358400073
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "wardId": "{{ _.WARD_ID }}",
+                "number": "101-A",
+                "type": "STANDARD"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/wards/beds/{{ _.BED_ID }}/status"
+        name: Atualizar Status do Leito
+        meta:
+          id: req_wards_bed_status001
+          created: 1780358400074
+          modified: 1780358400074
+          isPrivate: false
+          description: >-
+            Atualiza o status operacional de um leito. Acesso restrito a ADMIN e
+            NURSE. Status: AVAILABLE, OCCUPIED, CLEANING, MAINTENANCE, RESERVED.
+          sortKey: -1780358400074
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "status": "CLEANING"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/wards/beds"
+        name: Listar Leitos
+        meta:
+          id: req_wards_beds_list001
+          created: 1780358400075
+          modified: 1780358400075
+          isPrivate: false
+          description: >-
+            Lista todos os leitos com seus tipos e status atuais. Acesso
+            restrito a ADMIN, DOCTOR, NURSE e RECEPTIONIST.
+          sortKey: -1780358400075
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 📋 Prontuários
+    meta:
+      id: fld_medicalrecords001
+      created: 1780358400080
+      modified: 1780358400080
+      sortKey: -1780358400080
+      description: Prontuários eletrônicos, evoluções clínicas e prescrições médicas.
+    children:
+      - url: "{{ _.BASE_URL }}/medical-records/patient/{{ _.PATIENT_ID }}"
+        name: Buscar Prontuário por Paciente
+        meta:
+          id: req_mr_getbypatient001
+          created: 1780358400081
+          modified: 1780358400081
+          isPrivate: false
+          description: >-
+            Retorna o prontuário completo do paciente, incluindo entradas clínicas
+            e prescrições. Acesso restrito a ADMIN, DOCTOR e NURSE.
+          sortKey: -1780358400081
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medical-records/{{ _.MEDICAL_RECORD_ID }}/entries"
+        name: Adicionar Entrada Clínica
+        meta:
+          id: req_mr_addentry001
+          created: 1780358400082
+          modified: 1780358400082
+          isPrivate: false
+          description: >-
+            Adiciona uma nova entrada clínica ao prontuário. Acesso restrito a
+            ADMIN, DOCTOR e NURSE. Tipos: CLINICAL_EVOLUTION, ANAMNESIS,
+            PHYSICAL_EXAM, PROCEDURE, OBSERVATION.
+          sortKey: -1780358400082
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "type": "CLINICAL_EVOLUTION",
+                "content": "Paciente apresenta melhora significativa do quadro respiratório após antibioticoterapia.",
+                "cid10": "J18.9"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medical-records/{{ _.MEDICAL_RECORD_ID }}/entries/{{ _.MEDICAL_ENTRY_ID }}/sign"
+        name: Assinar Entrada Clínica
+        meta:
+          id: req_mr_signentry001
+          created: 1780358400083
+          modified: 1780358400083
+          isPrivate: false
+          description: >-
+            Assina digitalmente uma entrada clínica, gerando um hash de assinatura.
+            Acesso restrito a DOCTOR.
+          sortKey: -1780358400083
+        method: POST
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medical-records/{{ _.MEDICAL_RECORD_ID }}/entries/{{ _.MEDICAL_ENTRY_ID }}/amendments"
+        name: Adicionar Emenda à Entrada
+        meta:
+          id: req_mr_addamendment001
+          created: 1780358400084
+          modified: 1780358400084
+          isPrivate: false
+          description: >-
+            Adiciona uma emenda (retificação) a uma entrada clínica existente.
+            Acesso restrito a DOCTOR e NURSE.
+          sortKey: -1780358400084
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "content": "Retificação: paciente relatou alergia a penicilina não registrada anteriormente."
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medical-records/{{ _.MEDICAL_RECORD_ID }}/prescriptions"
+        name: Adicionar Prescrição
+        meta:
+          id: req_mr_addprescription001
+          created: 1780358400085
+          modified: 1780358400085
+          isPrivate: false
+          description: >-
+            Cria uma nova prescrição médica vinculada ao prontuário. Acesso
+            restrito a DOCTOR. Suporta medicamentos controlados e data de validade.
+          sortKey: -1780358400085
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "cid10": "J18.9",
+                "isControlled": false,
+                "validUntil": "2026-06-10T00:00:00.000Z",
+                "notes": "Administrar com as refeições",
+                "items": [
+                        {
+                                "medicationId": "uuid-do-medicamento",
+                                "dosage": "500mg",
+                                "frequency": "8/8 horas",
+                                "duration": "7 dias",
+                                "instructions": "Via oral",
+                                "quantity": 21
+                        }
+                ]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 💊 Medicamentos
+    meta:
+      id: fld_medications001
+      created: 1780358400090
+      modified: 1780358400090
+      sortKey: -1780358400090
+      description: >-
+        Cadastro e gestão do formulário terapêutico hospitalar. Inclui criação de
+        medicamentos, controle de lotes, interações medicamentosas e alertas de estoque.
+    children:
+      - url: "{{ _.BASE_URL }}/medications"
+        name: Listar Medicamentos
+        meta:
+          id: req_med_list001
+          created: 1780358400091
+          modified: 1780358400091
+          isPrivate: false
+          description: >-
+            Retorna lista paginada de medicamentos do formulário terapêutico.
+            Parâmetros opcionais: page, limit, search (nome/princípio ativo),
+            isControlled (true/false). Acesso: ADMIN, DOCTOR, NURSE, PHARMACIST,
+            RECEPTIONIST.
+          sortKey: -1780358400091
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+          - name: search
+            value: ""
+          - name: isControlled
+            value: ""
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications"
+        name: Criar Medicamento
+        meta:
+          id: req_med_create001
+          created: 1780358400092
+          modified: 1780358400092
+          isPrivate: false
+          description: >-
+            Cadastra um novo medicamento no formulário terapêutico. Campos
+            obrigatórios: name. Para medicamentos controlados, defina
+            isControlled: true e informe controlledClass (ex.: C1, C2, C3).
+            Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400092
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Amoxicilina",
+                "genericName": "Amoxicilina tri-hidratada",
+                "activeIngredient": "Amoxicilina",
+                "concentration": "500mg",
+                "pharmaceuticalForm": "Cápsula",
+                "manufacturer": "EMS Sigma Pharma",
+                "anvisa": "1234567890123",
+                "isControlled": false,
+                "controlledClass": null,
+                "minStock": 100
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/{{ _.MEDICATION_ID }}"
+        name: Buscar Medicamento por ID
+        meta:
+          id: req_med_get001
+          created: 1780358400093
+          modified: 1780358400093
+          isPrivate: false
+          description: >-
+            Retorna os detalhes completos de um medicamento, incluindo estoque
+            atual, estoque mínimo e lotes vinculados. Acesso: ADMIN, DOCTOR,
+            NURSE, PHARMACIST.
+          sortKey: -1780358400093
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/{{ _.MEDICATION_ID }}"
+        name: Atualizar Medicamento
+        meta:
+          id: req_med_update001
+          created: 1780358400094
+          modified: 1780358400094
+          isPrivate: false
+          description: >-
+            Atualiza os dados cadastrais de um medicamento. Todos os campos são
+            opcionais. Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400094
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "concentration": "875mg",
+                "pharmaceuticalForm": "Comprimido revestido",
+                "minStock": 200
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/{{ _.MEDICATION_ID }}/batches"
+        name: Criar Lote
+        meta:
+          id: req_med_batch_create001
+          created: 1780358400095
+          modified: 1780358400095
+          isPrivate: false
+          description: >-
+            Registra a entrada de um novo lote para o medicamento. O estoque é
+            incrementado automaticamente. Retorna warnings caso o lote esteja
+            próximo do vencimento (configurável via EXPIRY_ALERT_DAYS). Acesso
+            restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400095
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "batchNumber": "LOT-2026-001",
+                "supplierId": null,
+                "quantity": 500,
+                "manufacturingDate": "2025-01-01T00:00:00.000Z",
+                "expirationDate": "2027-06-01T00:00:00.000Z",
+                "purchasePrice": 2.50
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/{{ _.MEDICATION_ID }}/batches/{{ _.BATCH_ID }}/block"
+        name: Bloquear Lote
+        meta:
+          id: req_med_batch_block001
+          created: 1780358400096
+          modified: 1780358400096
+          isPrivate: false
+          description: >-
+            Bloqueia um lote impedindo novas dispensações (ex.: lote com desvio
+            de qualidade, recall). O lote bloqueado não pode ser dispensado até
+            ser desbloqueado manualmente. Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400096
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "reason": "Desvio de qualidade identificado — aguardando análise do controle de qualidade"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/{{ _.MEDICATION_ID }}/interactions"
+        name: Listar Interações Medicamentosas
+        meta:
+          id: req_med_interactions001
+          created: 1780358400097
+          modified: 1780358400097
+          isPrivate: false
+          description: >-
+            Retorna todas as interações medicamentosas registradas para o
+            medicamento informado. Útil para validação clínica antes de
+            prescrever ou dispensar. Acesso: ADMIN, PHARMACIST, DOCTOR.
+          sortKey: -1780358400097
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/medications/stock/alerts"
+        name: Alertas de Estoque
+        meta:
+          id: req_med_stock_alerts001
+          created: 1780358400098
+          modified: 1780358400098
+          isPrivate: false
+          description: >-
+            Retorna os alertas críticos de estoque: medicamentos abaixo do
+            estoque mínimo (lowStock), lotes próximos do vencimento (expiring)
+            e lotes bloqueados (blocked). Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400098
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 🏪 Farmácia
+    meta:
+      id: fld_pharmacy001
+      created: 1780358400110
+      modified: 1780358400110
+      sortKey: -1780358400110
+      description: >-
+        Operações da farmácia hospitalar: dispensação de medicamentos por
+        prescrição, controle de dupla conferência para controlados, devoluções
+        e consulta de dispensações.
+    children:
+      - url: "{{ _.BASE_URL }}/pharmacy/medications"
+        name: Listar Medicamentos (Farmácia)
+        meta:
+          id: req_pharm_med_list001
+          created: 1780358400111
+          modified: 1780358400111
+          isPrivate: false
+          description: >-
+            Listagem de medicamentos acessível pelo fluxo de farmácia. Suporta
+            filtro por nome/princípio ativo (search) e por controlado
+            (isControlled). Acesso: ADMIN, DOCTOR, NURSE, PHARMACIST,
+            RECEPTIONIST.
+          sortKey: -1780358400111
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+          - name: search
+            value: ""
+          - name: isControlled
+            value: ""
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/pharmacy/medications/{{ _.MEDICATION_ID }}/interactions"
+        name: Listar Interações (Farmácia)
+        meta:
+          id: req_pharm_interactions001
+          created: 1780358400112
+          modified: 1780358400112
+          isPrivate: false
+          description: >-
+            Retorna as interações medicamentosas de um medicamento pelo fluxo
+            da farmácia. Acesso: ADMIN, PHARMACIST, DOCTOR.
+          sortKey: -1780358400112
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/pharmacy/stock/alerts"
+        name: Alertas de Estoque (Farmácia)
+        meta:
+          id: req_pharm_stock_alerts001
+          created: 1780358400113
+          modified: 1780358400113
+          isPrivate: false
+          description: >-
+            Retorna alertas de estoque críticos: medicamentos com estoque abaixo
+            do mínimo, lotes próximos ao vencimento e lotes bloqueados. Acesso
+            restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400113
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/pharmacy/dispense"
+        name: Dispensar Medicamento
+        meta:
+          id: req_pharm_dispense001
+          created: 1780358400114
+          modified: 1780358400114
+          isPrivate: false
+          description: >-
+            Realiza a dispensação de um medicamento vinculada a uma prescrição
+            ativa. Regras: prescrição deve estar ativa, lote não pode estar
+            bloqueado ou vencido, estoque do lote deve ser suficiente.
+            Medicamentos controlados exigem o campo secondCheckBy (dupla
+            conferência). Ao dispensar, o estoque é decrementado
+            automaticamente e um alerta de baixo estoque é emitido via fila se
+            o currentStock ≤ minStock. Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400114
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "prescriptionId": "uuid-da-prescricao",
+                "medicationId": "{{ _.MEDICATION_ID }}",
+                "patientId": "{{ _.PATIENT_ID }}",
+                "quantity": 21,
+                "batchId": "{{ _.BATCH_ID }}",
+                "secondCheckBy": null
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/pharmacy/returns"
+        name: Registrar Devolução
+        meta:
+          id: req_pharm_return001
+          created: 1780358400115
+          modified: 1780358400115
+          isPrivate: false
+          description: >-
+            Registra a devolução de uma dispensação. Destinos possíveis:
+            RESTOCK (retorna ao estoque do lote e do medicamento, gera log de
+            auditoria) ou DISCARD (baixa sem reposição). Uma dispensação só
+            pode ser devolvida uma vez (isReturned). A quantidade devolvida não
+            pode exceder a quantidade dispensada. Acesso restrito a ADMIN e
+            PHARMACIST.
+          sortKey: -1780358400115
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "dispensationId": "{{ _.DISPENSATION_ID }}",
+                "reason": "Paciente recebeu alta antes de iniciar o tratamento",
+                "quantity": 14,
+                "destination": "RESTOCK"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ _.BASE_URL }}/pharmacy/returns"
+        name: Listar Dispensações
+        meta:
+          id: req_pharm_list_dispensations001
+          created: 1780358400116
+          modified: 1780358400116
+          isPrivate: false
+          description: >-
+            Retorna a lista paginada de todas as dispensações registradas,
+            incluindo as devolvidas (isReturned: true). Parâmetros: page,
+            limit. Acesso restrito a ADMIN e PHARMACIST.
+          sortKey: -1780358400116
+        method: GET
+        parameters:
+          - name: page
+            value: "1"
+          - name: limit
+            value: "20"
+        headers:
+          - name: Authorization
+            value: "Bearer {{ _.ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_medflow001
+    created: 1780358400000
+    modified: 1780358400000
+
+environments:
+  name: Base Environment
+  meta:
+    id: env_medflow001
+    created: 1780358400000
+    modified: 1780358400000
+    isPrivate: false
+  data:
+    BASE_URL: http://localhost:5000/api
+    ACCESS_TOKEN: ""
+    REFRESH_TOKEN: ""
+    USER_ID: ""
+    PATIENT_ID: ""
+    APPOINTMENT_ID: ""
+    HOSPITALIZATION_ID: ""
+    ALLERGY_ID: ""
+    WARD_ID: ""
+    BED_ID: ""
+    MEDICAL_RECORD_ID: ""
+    MEDICAL_ENTRY_ID: ""
+    MEDICATION_ID: ""
+    BATCH_ID: ""
+    DISPENSATION_ID: ""

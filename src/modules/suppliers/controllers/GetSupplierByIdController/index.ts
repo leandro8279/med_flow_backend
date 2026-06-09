@@ -1,0 +1,1 @@
+export { GetSupplierByIdController } from './GetSupplierByIdController';

@@ -1,0 +1,1 @@
+export { ReactivatePatientController } from './ReactivatePatientController';

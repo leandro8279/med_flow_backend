@@ -1,0 +1,1 @@
+export { CreateGlosaController } from './CreateGlosaController';

@@ -1,0 +1,1 @@
+export { DispenseMedicationController } from './DispenseMedicationController';

@@ -1,0 +1,1 @@
+export { UpdateBedStatusController } from './UpdateBedStatusController';

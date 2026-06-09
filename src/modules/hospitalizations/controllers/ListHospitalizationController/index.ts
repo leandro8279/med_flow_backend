@@ -1,0 +1,1 @@
+export { ListHospitalizationController } from './ListHospitalizationController';

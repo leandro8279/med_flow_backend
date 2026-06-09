@@ -1,0 +1,1 @@
+export { DischargeHospitalizationController } from './DischargeHospitalizationController';

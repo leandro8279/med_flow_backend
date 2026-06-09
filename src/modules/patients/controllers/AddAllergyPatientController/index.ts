@@ -1,0 +1,1 @@
+export { AddAllergyPatientController } from './AddAllergyPatientController';

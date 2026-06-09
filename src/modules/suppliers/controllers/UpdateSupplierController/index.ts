@@ -1,0 +1,1 @@
+export { UpdateSupplierController } from './UpdateSupplierController';

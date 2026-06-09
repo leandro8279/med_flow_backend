@@ -1,0 +1,1 @@
+export { CreateWardController } from './CreateWardController';

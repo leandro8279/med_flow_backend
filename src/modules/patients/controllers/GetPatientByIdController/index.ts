@@ -1,0 +1,1 @@
+export { GetPatientByIdController } from "./GetPatientByIdController";

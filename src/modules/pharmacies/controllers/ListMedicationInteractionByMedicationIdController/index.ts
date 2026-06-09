@@ -1,0 +1,1 @@
+export { ListMedicationInteractionByMedicationIdController } from './ListMedicationInteractionByMedicationIdController';

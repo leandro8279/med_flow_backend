@@ -1,0 +1,1 @@
+export { GetHistoryPatientController } from './GetHistoryPatientController';

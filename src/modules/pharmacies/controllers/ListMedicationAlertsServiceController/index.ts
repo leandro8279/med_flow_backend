@@ -1,0 +1,1 @@
+export { ListMedicationAlertsServiceController } from './ListMedicationAlertsServiceController';

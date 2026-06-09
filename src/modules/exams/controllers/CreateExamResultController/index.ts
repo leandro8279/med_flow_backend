@@ -1,0 +1,1 @@
+export { CreateExamResultController } from './CreateExamResultController';

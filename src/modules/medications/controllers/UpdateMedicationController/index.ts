@@ -1,0 +1,1 @@
+export { UpdateMedicationController } from './UpdateMedicationController';

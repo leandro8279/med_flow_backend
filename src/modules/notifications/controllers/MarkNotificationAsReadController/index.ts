@@ -1,0 +1,1 @@
+export { MarkNotificationAsReadController } from './MarkNotificationAsReadController';

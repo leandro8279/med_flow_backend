@@ -1,0 +1,6 @@
+export const appointmentConfig = {
+  MIN_DURATION_MINUTES: 15,
+  MIN_ADVANCE_HOURS: 2,
+  FREE_CANCEL_HOURS: 24,
+  MAX_RESCHEDULE_PER_MONTH: 3,
+};

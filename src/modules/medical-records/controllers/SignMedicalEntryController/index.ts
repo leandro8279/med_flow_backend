@@ -1,0 +1,1 @@
+export { SignMedicalEntryController } from './SignMedicalEntryController';

@@ -1,0 +1,1 @@
+export { DeleteSupplierController } from './DeleteSupplierController';
